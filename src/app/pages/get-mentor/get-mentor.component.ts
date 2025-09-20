@@ -6,6 +6,7 @@ import { FooterComponent } from '../../components/footer.component';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-get-mentor',
@@ -60,13 +61,13 @@ export class GetMentorComponent {
           this.notifySuccess = true;
           this.notifyEmail = '';
           this.responseDetail = response.detail;
-          console.log(response.detail);
+          Swal.fire('Success!', response.detail, 'success');
         },
         error: (error) => {
           this.isSubmitting = false;
           this.notifyError = true;
-          // Will receive validation errors from serializer if any
-          console.error('Error submitting form:', error);
+          const message = error.error?.detail || 'Failed to submit. Please try again.';
+          Swal.fire('Error!', message, 'error');
         },
       });
     }

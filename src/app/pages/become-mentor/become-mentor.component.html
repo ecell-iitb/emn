@@ -1,7 +1,7 @@
 <app-navbar></app-navbar>
 
 <!-- Become a Mentor Hero Section with black background -->
-<section class="relative bg-black text-white min-h-screen flex items-center justify-center overflow-hidden sharp">
+<section class="relative bg-black text-white min-h-screen flex items-center justify-center overflow-hidden sharp pt-20">
   <div class="absolute inset-0">
     <img src="assets/mentor.jpg" alt="Become a Mentor" class="w-full h-full object-cover object-center opacity-60" />
     <div class="absolute inset-0 bg-black opacity-70"></div>
@@ -11,11 +11,16 @@
       <h1 class="text-7xl md:text-9xl font-bold mb-4 text-center drop-shadow-lg">BECOME A MENTOR</h1>
       <p class="text-xl md:text-3xl mb-8 text-center max-w-2xl">Join Eureka! 2025 and help shape the next generation of startups.</p>
     </div>
-    <!-- <div class="text-center">
+    <div class="text-center" *ngIf="(siteSettings.settings$ | async)?.mentor_registration_enabled">
         <button routerLink="/mentor-registration" class="btn bg-white text-black hover:bg-gray-200 px-8 py-3 font-medium text-lg transition-colors sharp border border-white animate-fade-in cursor-pointer">
           REGISTER AS A MENTOR
         </button>
-      </div> -->
+      </div>
+      <div class="text-center" *ngIf="!(siteSettings.settings$ | async)?.mentor_registration_enabled">
+        <div class="bg-gray-800 text-white px-8 py-3 font-medium text-lg sharp border border-gray-600">
+          MENTOR REGISTRATION CURRENTLY CLOSED
+        </div>
+      </div>
         <a (click)="scrollToBottom()" class="arrow-down animate-bounce absolute z-50 bottom-2 left-1/2 transform -translate-x-1/2 cursor-pointer text-[50px] pr-2">
     <i class="fa-sharp fa-solid fa-arrow-down"></i>
   </a>

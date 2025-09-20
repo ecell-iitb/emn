@@ -1,7 +1,8 @@
 import { Component, ElementRef, ViewChild, AfterViewInit, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import Swal from 'sweetalert2';
+import { SiteSettingsService } from '../services/site-settings.service';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-hero-section',
@@ -25,8 +26,16 @@ import Swal from 'sweetalert2';
     <div class="flex flex-col items-center lg:absolute lg:top-30 lg:left-1/2 lg:-translate-x-1/2 animate-fade-in">
       <img src="assets/emn.png" alt="EMN Logo" class="h-64 lg:h-84 w-auto drop-shadow-lg object-contain" draggable="false"/>
       <div class="flex flex-wrap gap-4 justify-center">
-        <a class="btn bg-white text-black hover:bg-gray-200 px-8 py-3 font-medium text-lg transition-colors shadow-lg sharp border border-white" (click)="login()">LOGIN</a>
-        <!-- <a routerLink="/become-mentor" class="btn bg-transparent backdrop-blur-2xl border border-white hover:bg-white hover:text-black px-8 py-3 font-medium text-lg transition-colors shadow-lg sharp">BECOME A MENTOR</a> -->
+        <!-- Show LOGIN and BECOME A MENTOR when not logged in -->
+        <ng-container *ngIf="!authService.isLoggedIn()">
+          <a routerLink="/login" class="btn bg-white text-black hover:bg-gray-200 px-8 py-3 font-medium text-lg transition-colors shadow-lg sharp border border-white">LOGIN</a>
+          <!-- <a *ngIf="(siteSettings.settings$ | async)?.mentor_registration_enabled" routerLink="/become-mentor" class="btn bg-transparent backdrop-blur-2xl border border-white hover:bg-white hover:text-black px-8 py-3 font-medium text-lg transition-colors shadow-lg sharp">BECOME A MENTOR</a> -->
+        </ng-container>
+        
+        <!-- Show only DASHBOARD when logged in -->
+        <ng-container *ngIf="authService.isLoggedIn()">
+          <a routerLink="/dashboard" class="btn bg-white text-black hover:bg-gray-200 px-8 py-3 font-medium text-lg transition-colors shadow-lg sharp border border-white">DASHBOARD</a>
+        </ng-container>
       </div>
     </div>
   </div>
@@ -49,6 +58,11 @@ import Swal from 'sweetalert2';
 })
 export class HeroSectionComponent implements AfterViewInit, OnInit {
   @ViewChild('heroVideo') heroVideo!: ElementRef<HTMLVideoElement>;
+  
+  constructor(
+    public siteSettings: SiteSettingsService,
+    public authService: AuthService
+  ) {}
   
   ngOnInit() {
     // Use only link preload - more efficient than creating a video element
@@ -79,12 +93,5 @@ export class HeroSectionComponent implements AfterViewInit, OnInit {
     }
   }
 
-  login() {
-    Swal.fire({
-      title: 'Dashboard Coming Soon',
-      icon: 'info',
-      confirmButtonText: 'OK'
-    });
-    // window.location.href = '/emn/login';
-  }
+
 }

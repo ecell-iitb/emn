@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { NavbarComponent } from '../../components/navbar.component';
 import { FooterComponent } from '../../components/footer.component';
+import { SiteSettingsService } from '../../services/site-settings.service';
 
 @Component({
   selector: 'app-become-mentor',
@@ -15,6 +16,8 @@ import { FooterComponent } from '../../components/footer.component';
 
 export class BecomeMentorComponent {
 @ViewChild('notified') notified: any;
+
+constructor(public siteSettings: SiteSettingsService) {}
   scrollToBottom() {
     const offset = -60; // adjust this negative value to scroll slightly *above* the element
     const top =

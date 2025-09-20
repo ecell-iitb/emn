@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import {
   FormBuilder,
   FormGroup,
@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 import { NavbarComponent } from '../../components/navbar.component';
 import { AuthService } from '../../services/auth.service';
+import { SiteSettingsService } from '../../services/site-settings.service';
 import { FooterComponent } from '../../components/footer.component';
 import { OtpInputComponent } from '../../components/otp-input.component';
 import Swal from 'sweetalert2';
@@ -136,6 +137,12 @@ export class MentorRegistrationComponent implements OnInit {
   ];
 
   ngOnInit() {
+    // Check if registration is enabled
+    if (!this.siteSettings.isMentorRegistrationEnabled) {
+      this.router.navigate(['/']);
+      return;
+    }
+    
     // Check if there's saved form data in localStorage
     this.checkSavedFormData();
 
@@ -143,7 +150,12 @@ export class MentorRegistrationComponent implements OnInit {
     this.updateAvailableSectors();
   }
 
-  constructor(private fb: FormBuilder, private authService: AuthService) {
+  constructor(
+    private fb: FormBuilder, 
+    private authService: AuthService,
+    private siteSettings: SiteSettingsService,
+    private router: Router
+  ) {
     this.emailForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       otp: [
@@ -199,10 +211,7 @@ export class MentorRegistrationComponent implements OnInit {
             icon: 'error',
             title: 'Error',
             text: response.error.email,
-            background: '#333',
-            color: '#fff',
-            confirmButtonColor: '#fff',
-            confirmButtonText: '<span class="text-black">OK</span>',
+            confirmButtonText: 'OK',
           });
           this.errorMessage = response.error.email;
         } else {
@@ -210,10 +219,7 @@ export class MentorRegistrationComponent implements OnInit {
             icon: 'success',
             title: 'Success',
             text: 'OTP sent to your email address',
-            background: '#333',
-            color: '#fff',
-            confirmButtonColor: '#fff',
-            confirmButtonText: '<span class="text-black">OK</span>',
+ 
           });
           this.successMessage = 'OTP sent to your email address';
           this.otpSent = true;
@@ -234,10 +240,7 @@ export class MentorRegistrationComponent implements OnInit {
           icon: 'error',
           title: 'Error',
           text: errorMessage,
-          background: '#333',
-          color: '#fff',
-          confirmButtonColor: '#fff',
-          confirmButtonText: '<span class="text-black">OK</span>',
+          confirmButtonText: 'OK',
         });
         this.errorMessage = errorMessage;
       }
@@ -311,10 +314,7 @@ export class MentorRegistrationComponent implements OnInit {
             icon: 'error',
             title: 'Error',
             text: response.error,
-            background: '#333',
-            color: '#fff',
-            confirmButtonColor: '#fff',
-            confirmButtonText: '<span class="text-black">OK</span>',
+ 
           });
           this.errorMessage = response.error;
         } else {
@@ -322,10 +322,7 @@ export class MentorRegistrationComponent implements OnInit {
             icon: 'success',
             title: 'Success',
             text: 'Email verified successfully',
-            background: '#333',
-            color: '#fff',
-            confirmButtonColor: '#fff',
-            confirmButtonText: '<span class="text-black">OK</span>',
+ 
           });
           this.successMessage = 'Email verified successfully';
           this.stopOtpTimer();
@@ -339,10 +336,7 @@ export class MentorRegistrationComponent implements OnInit {
           icon: 'error',
           title: 'Error',
           text: 'Invalid OTP. Please try again.',
-          background: '#333',
-          color: '#fff',
-          confirmButtonColor: '#fff',
-          confirmButtonText: '<span class="text-black">OK</span>',
+          confirmButtonText: 'OK',
         });
         this.errorMessage = 'Invalid OTP. Please try again.';
       }
@@ -363,10 +357,7 @@ export class MentorRegistrationComponent implements OnInit {
           icon: 'error',
           title: 'Error',
           text: 'File size should not exceed 10MB',
-          background: '#333',
-          color: '#fff',
-          confirmButtonColor: '#fff',
-          confirmButtonText: '<span class="text-black">OK</span>',
+          confirmButtonText: 'OK',
         });
         this.errorMessage = 'File size should not exceed 10MB';
         return;
@@ -393,6 +384,30 @@ export class MentorRegistrationComponent implements OnInit {
   // Submit the form
   submitForm() {
     this.formSubmitted = true;
+
+    // Check if networking cities are selected
+    const networkingCities = this.mentorshipForm.get('networking_cities')?.value || [];
+    if (networkingCities.length === 0) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Networking Cities Required',
+        text: 'Please select at least one networking city.',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
+
+    // Check if stakeholder types are selected
+    const stakeholderTypes = this.basicDetailsForm.get('stakeholder_types')?.value || [];
+    if (stakeholderTypes.length === 0) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Stakeholder Type Required',
+        text: 'Please select at least one stakeholder type.',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
 
     if (this.mentorshipForm.invalid) {
       return;
@@ -458,10 +473,7 @@ export class MentorRegistrationComponent implements OnInit {
             icon: 'error',
             title: 'Registration Failed',
             text: response.error,
-            background: '#333',
-            color: '#fff',
-            confirmButtonColor: '#fff',
-            confirmButtonText: '<span class="text-black">OK</span>',
+ 
           });
           this.errorMessage = response.error;
         } else {
@@ -469,10 +481,7 @@ export class MentorRegistrationComponent implements OnInit {
             icon: 'success',
             title: 'Registration Successful',
             text: 'Thank you for joining as a mentor.',
-            background: '#333',
-            color: '#fff',
-            confirmButtonColor: '#fff',
-            confirmButtonText: '<span class="text-black">OK</span>',
+ 
           }).then(() => {
             // Clear form data from localStorage after successful submission
             localStorage.removeItem('mentorRegistrationData');
@@ -497,10 +506,7 @@ export class MentorRegistrationComponent implements OnInit {
           icon: 'error',
           title: 'Registration Failed',
           text: 'Registration failed. Please try again.',
-          background: '#333',
-          color: '#fff',
-          confirmButtonColor: '#fff',
-          confirmButtonText: '<span class="text-black">OK</span>',
+          confirmButtonText: 'OK',
         });
         this.errorMessage = 'Registration failed. Please try again.';
       }
@@ -537,10 +543,7 @@ export class MentorRegistrationComponent implements OnInit {
             errorMessages.length > 0
               ? errorMessages.map((msg) => `• ${msg}`).join('<br>')
               : 'Please complete all required fields correctly.',
-          background: '#333',
-          color: '#fff',
-          confirmButtonColor: '#fff',
-          confirmButtonText: '<span class="text-black">OK</span>',
+          confirmButtonText: 'OK',
         });
         return;
       }
@@ -605,10 +608,7 @@ export class MentorRegistrationComponent implements OnInit {
             errorMessages.length > 0
               ? errorMessages.map((msg) => `• ${msg}`).join('<br>')
               : 'Please complete all required fields correctly.',
-          background: '#333',
-          color: '#fff',
-          confirmButtonColor: '#fff',
-          confirmButtonText: '<span class="text-black">OK</span>',
+          confirmButtonText: 'OK',
         });
         return;
       }
@@ -667,7 +667,20 @@ export class MentorRegistrationComponent implements OnInit {
       if (!arr.includes(city)) arr.push(city);
     } else {
       const idx = arr.indexOf(city);
-      if (idx > -1) arr.splice(idx, 1);
+      if (idx > -1) {
+        // Check if this would leave the array empty
+        if (arr.length === 1) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Selection Required',
+            text: 'At least one networking city must be selected.',
+            confirmButtonText: 'OK',
+          });
+          checkbox.checked = true; // Revert the checkbox
+          return;
+        }
+        arr.splice(idx, 1);
+      }
     }
 
     this.mentorshipForm.get('networking_cities')?.setValue([...arr]);

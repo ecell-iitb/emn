@@ -6,12 +6,12 @@ import { CommonModule } from '@angular/common'; // Import CommonModule
   standalone: true, // Add standalone: true
   imports: [CommonModule], // Add CommonModule to imports
   template: `<div class="otp-container">
-  <input type="text" maxlength="1" class="otp-input" id="otp-1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 1" (keyup)="onKeyUp($event, 1)">
-  <input type="text" maxlength="1" class="otp-input" id="otp-2" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 2" (keyup)="onKeyUp($event, 2)">
-  <input type="text" maxlength="1" class="otp-input" id="otp-3" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 3" (keyup)="onKeyUp($event, 3)">
-  <input type="text" maxlength="1" class="otp-input" id="otp-4" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 4" (keyup)="onKeyUp($event, 4)">
-  <input type="text" maxlength="1" class="otp-input" id="otp-5" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 5" (keyup)="onKeyUp($event, 5)">
-  <input type="text" maxlength="1" class="otp-input" id="otp-6" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 6" (keyup)="onKeyUp($event, 6)">
+  <input type="text" maxlength="1" class="otp-input" id="otp-1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 1" (keyup)="onKeyUp($event, 1)" (paste)="onPaste($event, 1)">
+  <input type="text" maxlength="1" class="otp-input" id="otp-2" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 2" (keyup)="onKeyUp($event, 2)" (paste)="onPaste($event, 2)">
+  <input type="text" maxlength="1" class="otp-input" id="otp-3" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 3" (keyup)="onKeyUp($event, 3)" (paste)="onPaste($event, 3)">
+  <input type="text" maxlength="1" class="otp-input" id="otp-4" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 4" (keyup)="onKeyUp($event, 4)" (paste)="onPaste($event, 4)">
+  <input type="text" maxlength="1" class="otp-input" id="otp-5" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 5" (keyup)="onKeyUp($event, 5)" (paste)="onPaste($event, 5)">
+  <input type="text" maxlength="1" class="otp-input" id="otp-6" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 6" (keyup)="onKeyUp($event, 6)" (paste)="onPaste($event, 6)">
 </div>
 `,
   styles: `.otp-container {
@@ -28,18 +28,18 @@ import { CommonModule } from '@angular/common'; // Import CommonModule
   font-size: 20px;
   font-weight: bold;
   padding: 0;
-  border-radius: 0; /* Sharp edges */
-  border: 1px solid white;
-  background-color: black;
-  color: white;
+  border-radius: 8px;
+  border: 2px solid #000;
+  background-color: #fff;
+  color: #111827;
   transition: all 0.3s ease;
 }
 
 .otp-input:focus {
   outline: none;
-  border-color: white;
-  box-shadow: none;
-  background-color: black;
+  border-color: #000;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
 }
 
 /* Responsive styles */
@@ -89,6 +89,23 @@ export class OtpInputComponent {
       this.otpChange.emit(this.otp.join(''));
     } else {
       this.otpChange.emit(''); // Emit empty if not all filled
+    }
+  }
+
+  onPaste(event: ClipboardEvent, index: number): void {
+    event.preventDefault();
+    const pastedData = event.clipboardData?.getData('text') || '';
+    const digits = pastedData.replace(/\D/g, '').slice(0, 6);
+    
+    if (digits.length === 6) {
+      for (let i = 0; i < 6; i++) {
+        this.otp[i] = digits[i];
+        const inputElement = document.getElementById(`otp-${i + 1}`) as HTMLInputElement;
+        if (inputElement) {
+          inputElement.value = digits[i];
+        }
+      }
+      this.otpChange.emit(this.otp.join(''));
     }
   }
 }

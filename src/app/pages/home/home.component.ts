@@ -64,10 +64,10 @@ export class HomeComponent implements OnInit {
 
   loadMentors(): void {
     this.apiService.getConnectedMentors().subscribe({
-      next: (data) => {
+      next: (data: ConnectedMentor[]) => {
         this.mentors = data;
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Error fetching mentors:', error);
         // Fallback to sample data if API fails
         this.mentors = [
@@ -106,10 +106,10 @@ export class HomeComponent implements OnInit {
 
   loadFAQs(): void {
     this.apiService.getFAQs().subscribe({
-      next: (data) => {
+      next: (data: FAQ[]) => {
         this.faqs = data.map(faq => ({...faq, open: false}));
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Error fetching FAQs:', error);
         // Fallback to sample data if API fails
         this.faqs = [

@@ -74,4 +74,13 @@ export class ApiService {
   getContacts(): Observable<ContactProfile[]> {
     return this.http.get<ContactProfile[]>(`${this.baseUrl}/contacts/`);
   }
+
+  // Generic HTTP methods
+  get(endpoint: string): Observable<any> {
+    return this.http.get(`${this.baseUrl}${endpoint}`);
+  }
+
+  post(endpoint: string, data: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}${endpoint}`, data);
+  }
 }
